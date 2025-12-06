@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍏 Pot Plant Farm with Setup and Storage</title>
+    
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f7f7f7;
+            text-align: center;
+            padding: 20px;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #4CAF50;
+            margin-bottom: 30px;
+        }
+        
+        /* --- Setup Screen Styles --- */
+        #setup-container {
+            width: 90%;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 30px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        #setup-container h2 {
+            color: #3498db;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .setup-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        .setup-section label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        #num-pots-input, #language-select {
+            width: 150px;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+            margin-right: 10px;
+        }
+
+        #pot-names-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .name-input-item input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        /* --- Utility Classes --- */
+        .hidden {
+            display: none !important;
+            opacity: 0;
+        }
+
+        /* --- Farm App Styles --- */
+
+        /* Plant Selection Bar Styles */
+        .plant-selection-bar {
+            width: 95%;
+            max-width: 1500px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #fffde7; 
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        .plant-selection-bar h2 {
+            color: #f39c12;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .plant-options-container {
+            display: flex;
+            flex-wrap: wrap; 
+            gap: 10px;
+            justify-content: center; 
+        }
+
+        .plant-option {
+            padding: 8px 12px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #ffffff;
+            transition: all 0.2s;
+            font-size: 0.9em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap; 
+        }
+
+        .plant-option.selected {
+            border-color: #f39c12;
+            background-color: #ffe082;
+            box-shadow: 0 0 5px rgba(243, 156, 18, 0.5);
+            transform: scale(1.05);
+        }
+        
+        .plant-option:hover {
+            border-color: #3498db;
+            background-color: #ecf0f1;
+        }
+
+        /* Main Layout Container (Flexbox) */
+        .main-app-container {
+            display: flex;
+            gap: 30px; 
+            align-items: flex-start; 
+            max-width: 1500px; 
+            width: 95%;
+        }
+
+        /* Timer Sidebar Styles */
+        .timer-sidebar {
+            width: 250px;
+            padding: 20px;
+            background-color: #e8f5e9; 
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            flex-shrink: 0; 
+            text-align: center;
+        }
+        
+        /* 計時器輸入框容器樣式 */
+        #timer-input-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px 0;
+            gap: 10px;
+        }
+        #timer-input-minutes, #timer-input-seconds {
+            width: 50px;
+            padding: 5px;
+            font-size: 1.1em;
+            text-align: center;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+        }
+        
+        #timer-input-minutes:disabled, #timer-input-seconds:disabled {
+            background-color: #ecf0f1;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        #timer-input-label {
+             font-weight: bold;
+             color: #2c3e50;
+        }
+
+        .timer-sidebar h2 {
+            color: #388e3c;
+        }
+
+        .timer-text {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 20px 0; 
+        }
+        
+        /* New: Visual style for watering icon when timer is zero */
+        .watering-icon-display {
+            font-size: 3em; 
+            color: #3498db; 
+            margin: 20px 0;
+            animation: pulse 1s infinite alternate;
+        }
+        @keyframes pulse {
+            from { transform: scale(1.0); opacity: 1; }
+            to { transform: scale(1.1); opacity: 0.8; }
+        }
+
+
+        /* Pot Garden Container */
+        .garden-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            flex-grow: 1; 
+        }
+
+        /* Buttons */
+        .water-button, #start-setup-button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 15px;
+            font-weight: bold;
+            width: 100%;
+        }
+        
+        #start-setup-button {
+            background-color: #2ecc71;
+            width: 50%;
+            display: block;
+            margin: 20px auto 0;
+        }
+
+        .water-button:hover:not(:disabled), #start-setup-button:hover:not(:disabled) {
+            background-color: #2980b9;
+        }
+        
+        #start-setup-button:hover {
+            background-color: #27ae60;
+        }
+
+        .water-button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+            opacity: 0.7; 
+        }
+        
+        /* Custom Timer Buttons */
+        #start-water-timer {
+            background-color: #3498db; 
+        }
+        #stop-reset-timer {
+            margin-top: 5px;
+            background-color: #f39c12; /* 橙色用於停止/重設 */
+            color: #2c3e50;
+        }
+        #stop-reset-timer:hover:not(:disabled) {
+            background-color: #e67e22;
+        }
+        
+        /* Global Reset Button in Sidebar */
+        #global-reset-button {
+            margin-top: 20px;
+            background-color: #f1c40f; 
+            color: #2c3e50;
+        }
+        #global-reset-button:hover {
+            background-color: #f39c12;
+        }
+        
+        /* Go to Setup Button */
+        #go-to-setup-button {
+            margin-top: 10px;
+            background-color: #e74c3c; 
+        }
+        #go-to-setup-button:hover {
+            background-color: #c0392b;
+        }
+        
+        /* Per-pot Collection Button (Farmer) */
+        .pot-farmer-button {
+            margin-top: 10px;
+            background-color: #9b59b6; 
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+            display: block; 
+            width: 90%;
+            margin: 10px auto 0;
+        }
+        .pot-farmer-button:hover {
+            background-color: #8e44ad;
+        }
+
+
+        /* Individual Pot Reset Button Style (Red) */
+        .reset-button {
+            background-color: #e74c3c; 
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 5px;
+            font-weight: bold;
+            display: block; 
+            width: 90%;
+            margin: 10px auto 0;
+        }
+
+        .reset-button:hover {
+            background-color: #c0392b;
+        }
+
+        /* Pot Display */
+        .pot-container {
+            background-color: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #ddd;
+            transition: transform 0.2s;
+        }
+
+        .tree-display {
+            font-size: 45px; 
+            margin: 10px 0;
+            height: 50px; 
+            line-height: 50px;
+            transition: color 0.5s; 
+        }
+        
+        /* Growth Stage Colors (Generic classes for consistency) */
+        .stage-0 { color: #8e44ad; } 
+        .stage-1 { color: #27ae60; } 
+        .stage-2 { color: #16a085; } 
+        .stage-3 { color: #e67e22; }
+
+        /* --- Modal Styles (For Collection) --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 10; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.7); 
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto; 
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close-button:hover,
+        .close-button:focus {
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        #collection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .collection-item {
+            text-align: center;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+
+        .collection-item .emoji {
+            font-size: 3em;
+            line-height: 1;
+        }
+
+        .collected {
+            background-color: #e6ffe6;
+            border-color: #4CAF50;
+        }
+
+        .uncollected {
+            filter: grayscale(100%);
+            opacity: 0.3;
+        }
+        .uncollected .emoji {
+            font-size: 3em;
+            color: #95a5a6; 
+        }
+        .uncollected .name {
+            color: #95a5a6;
+        }
+
+    </style>
+</head>
+<body>
+    <h1 id="app-title">My Magic Pot Farm</h1>
+    
+    <div id="setup-container" class="hidden">
+        <h2 id="setup-title">🌱 設定您的盆栽農場 🌱</h2>
+        <div class="setup-section">
+            <label for="language-select" id="label-language">設定語言:</label>
+            <select id="language-select">
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+                <option value="bilingual">中英雙語 (Bilingual)</option>
+            </select>
+        </div>
+        
+        <div class="setup-section">
+            <label for="num-pots-input" id="label-num-pots">設定盆栽數量 (1 - 50 之間):</label>
+            <input type="number" id="num-pots-input" min="1" max="50" value="24">
+        </div>
+
+        <div class="setup-section">
+            <label id="label-pot-names">自訂盆栽名稱:</label>
+            <p id="pot-names-note" style="font-size: 0.9em; color: #7f8c8d;">(未輸入則使用預設名稱，名稱會自動儲存)</p>
+            <div id="pot-names-list">
+                </div>
+        </div>
+
+        <button id="start-setup-button">儲存設定並開始農場</button>
+    </div>
+
+    <div id="main-farm-container" class="hidden">
+        
+        <div class="plant-selection-bar">
+            <h2 id="select-seed-title">Select Your Seed Type (Used when Re-planting single pot)</h2>
+            <div id="plant-options-container" class="plant-options-container">
+            </div>
+        </div>
+        
+        <div class="main-app-container">
+            
+            <div class="timer-sidebar">
+                <h2 id="timer-title">Drinking Time</h2>
+                
+                <div id="timer-input-container">
+                    <label for="timer-input-minutes" id="timer-input-label">時間 (分:秒):</label>
+                    <input type="number" id="timer-input-minutes" min="0" max="59" value="3" data-unit="minutes"> 
+                    <span>:</span>
+                    <input type="number" id="timer-input-seconds" min="0" max="59" value="0" data-unit="seconds"> 
+                </div>
+
+                <div id="water-timer-display" class="timer-text">03:00</div> 
+                
+                <button id="start-water-timer" class="water-button">Start Drinking</button>
+                
+                <button id="stop-reset-timer" class="water-button"></button> 
+                
+                <button id="global-reset-button" class="water-button">
+                    🚨 <span id="global-reset-text">Global Re-plant All Pots</span>
+                </button>
+                
+                   <button id="go-to-setup-button" class="water-button">
+                    🏠 <span id="go-to-setup-text">回設定畫面 (Reset)</span>
+                </button>
+
+            </div>
+
+            <div id="garden-container" class="garden-container">
+            </div>
+
+        </div>
+    </div>
+    
+    <div id="collection-modal" class="modal">
+      <div class="modal-content">
+        <span class="close-button">&times;</span>
+        <h2 id="collection-modal-title">🏆 盆栽植物收集卡</h2>
+        <div id="collection-grid">
+          </div>
+        <p id="collection-status" style="margin-top: 20px; text-align: center; font-weight: bold;"></p>
+        <p id="collection-pot-info" style="margin-top: 5px; text-align: center; font-size: 0.9em; color: #7f8c8d;"></p>
+      </div>
+    </div>
+
+
+    <script>
+        // --- CONSTANTS & CONFIGURATION ---
+        const PLANT_DEFINITIONS = [
+            // 最終修正的名稱列表
+            { type: 'apple', name: {zh: "蘋果", en: "Apple"}, stages: ["🌰", "🌳", "🌲", "🍎"], maxWaterings: 3, colorClass: 'stage-3' },
+            { type: 'avocado', name: {zh: "酪梨", en: "Avocado"}, stages: ["🌰", "🌳", "🌲", "🥑"], maxWaterings: 3, colorClass: 'stage-3' }, 
+            { type: 'banana', name: {zh: "香蕉", en: "Banana"}, stages: ["🌰", "🌱", "🌴", "🍌"], maxWaterings: 3, colorClass: 'stage-3' }, 
+            { type: 'pear', name: {zh: "梨", en: "Pear"}, stages: ["🌰", "🌳", "🌲", "🍐"], maxWaterings: 3, colorClass: 'stage-1' },
+            { type: 'peach', name: {zh: "桃子", en: "Peach"}, stages: ["🌰", "🌳", "🌲", "🍑"], maxWaterings: 3, colorClass: 'stage-3' },
+            { type: 'orange', name: {zh: "橘子", en: "Orange"}, stages: ["🌰", "🌳", "🌲", "🍊"], maxWaterings: 3, colorClass: 'stage-3' },
+            { type: 'lemon', name: {zh: "檸檬", en: "Lemon"}, stages: ["🌰", "🌳", "🌲", "🍋"], maxWaterings: 3, colorClass: 'stage-3' },
+            { type: 'cherry', name: {zh: "櫻桃", en: "Cherry"}, stages: ["🌰", "🌳", "🌲", "🍒"], maxWaterings: 3, colorClass: 'stage-1' },
+            { type: 'coconut', name: {zh: "椰子", en: "Coconut"}, stages: ["🌰", "🌱", "🌴", "🥥"], maxWaterings: 3, colorClass: 'stage-2' },
+            
+            { type: 'rose', name: {zh: "玫瑰", en: "Rose"}, stages: ["🌰", "🌱", "🌿", "🌹"], maxWaterings: 3, colorClass: 'stage-2' },
+            { type: 'pineapple', name: {zh: "鳳梨", en: "Pineapple"}, stages: ["🌰", "🌱", "🌴", "🍍"], maxWaterings: 3, colorClass: 'stage-2' }, 
+            { type: 'tulip', name: {zh: "鬱金香", en: "Tulip"}, stages: ["🌰", "🌱", "🌿", "🌷"], maxWaterings: 3, colorClass: 'stage-0' },
+            { type: 'grape', name: {zh: "葡萄", en: "Grape"}, stages: ["🌰", "🌱", "🌿", "🍇"], maxWaterings: 3, colorClass: 'stage-1' },
+            { type: 'strawberry', name: {zh: "草莓", en: "Strawberry"}, stages: ["🌰", "🌱", "🌿", "🍓"], maxWaterings: 3, colorClass: 'stage-0' },
+            { type: 'sunflower', name: {zh: "向日葵", en: "Sunflower"}, stages: ["🌰", "🌱", "🌿", "🌻"], maxWaterings: 3, colorClass: 'stage-2' },
+            
+            { type: 'broccoli', name: {zh: "花椰菜", en: "Broccoli"}, stages: ["🌰", "🌱", "🌿", "🥦"], maxWaterings: 3, colorClass: 'stage-1' },
+            { type: 'corn', name: {zh: "玉米", en: "Corn"}, stages: ["🌰", "🌱", "🌿", "🌽"], maxWaterings: 3, colorClass: 'stage-1' },
+            { type: 'eggplant', name: {zh: "茄子", en: "Eggplant"}, stages: ["🌰", "🌱", "🌿", "🍆"], maxWaterings: 3, colorClass: 'stage-0' }, 
+            { type: 'green_pepper', name: {zh: "青椒", en: "Green Pepper"}, stages: ["🌰", "🌱", "🌿", "🫑"], maxWaterings: 3, colorClass: 'stage-3' }, 
+            { type: 'chili', name: {zh: "辣椒", en: "Chili Pepper"}, stages: ["🌰", "🌱", "🌿", "🌶️"], maxWaterings: 3, colorClass: 'stage-3' }
+        ];
+
+        // --- LANGUAGE PACK (L10N) ---
+        const LANGUAGE_PACK = {
+            zh: {
+                title: "我的魔法盆栽農場",
+                setupTitle: "🌱 設定您的盆栽農場",
+                labelLanguage: "設定語言:",
+                labelNumPots: "設定盆栽數量 (1 - 50 之間):",
+                labelPotNames: "自訂盆栽名稱:",
+                potNamesNote: "(未輸入則使用預設名稱，名稱會自動儲存)",
+                setupButton: "儲存設定並開始農場",
+                selectSeedTitle: "選擇種子類型 (用於重新種植單一盆栽)",
+                timerTitle: "飲水時間",
+                timerInputLabel: "時間 (分:秒):", 
+                wateringCanMessage: "飲水成功！是時候澆灌植物了！", 
+                startDrinking: "開始飲水",
+                drinkingInProgress: "進行中...",
+                drinkingComplete: "飲水完成！",
+                pauseTimer: "暫停計時", 
+                resetTimer: "重設計時", 
+                fullyGrown: "🎉 完全成熟",
+                waterings: "澆水次數",
+                water: "澆水",
+                fruiting: "結果中",
+                replant: "重新種植此盆栽",
+                replantAll: "🚨 全局重新種植所有盆栽",
+                goToSetup: "回設定畫面", 
+                collectionButton: "我的收集冊", 
+                collectionModalTitle: "🏆 盆栽植物收集卡",
+                uncollected: "未收集",
+                statusCollected: (count, total) => `已收集 ${count} / ${total} 種植物`,
+                potInfo: (potName) => `此為盆栽： ${potName} 的收集進度`,
+                confirmReplant: (potId, potName, newPlantName) => `您確定要將盆栽 ${potId} (${potName}) 重新種植為 ${newPlantName} 嗎？`,
+                alertReplant: (potId, potName, newPlantName) => `盆栽 ${potId} (${potName}) 已重新種植為 ${newPlantName}。`,
+                confirmGlobalReset: (numPots, newPlantName) => `🚨 警告：您確定要將所有 ${numPots} 個盆栽重新種植為 ${newPlantName} 嗎？這將清除所有目前的進度。`,
+                alertGlobalReset: (numPots, newPlantName) => `所有 ${numPots} 個盆栽已成功重新種植為 ${newPlantName}！`,
+                rangeError: "數量必須在 1 到 50 之間。",
+                invalidTime: "請設定有效的計時時間 (至少 1 秒)。"
+            },
+            en: {
+                title: "My Magic Pot Farm",
+                setupTitle: "🌱 Set Up Your Pot Farm",
+                labelLanguage: "Set Language:",
+                labelNumPots: "Set Number of Pots (1 - 50):",
+                labelPotNames: "Custom Pot Names:",
+                potNamesNote: "(Uses default name if left blank. Names are auto-saved)",
+                setupButton: "Save Settings & Start Farm",
+                selectSeedTitle: "Select Seed Type (Used when Re-planting single pot)",
+                timerTitle: "Drinking Time",
+                timerInputLabel: "Time (min:sec):", 
+                wateringCanMessage: "Drinking success! Time to water the plants!",
+                startDrinking: "Start Drinking",
+                drinkingInProgress: "In Progress...",
+                drinkingComplete: "Drinking Complete!",
+                pauseTimer: "Pause Drinking", 
+                resetTimer: "Reset Timer", 
+                fullyGrown: "🎉 Fully Grown",
+                waterings: "Waterings",
+                water: "Water",
+                fruiting: "Fruiting",
+                replant: "Re-plant This Pot",
+                replantAll: "🚨 Restart All Pots", 
+                goToSetup: "Reset", 
+                collectionButton: "My Collection",
+                collectionModalTitle: "🏆 Pot Plant Collection Card",
+                uncollected: "Uncollected",
+                statusCollected: (count, total) => `Collected ${count} / ${total} plants`,
+                potInfo: (potName) => `Collection status for Pot: ${potName}`,
+                confirmReplant: (potId, potName, newPlantName) => `Are you sure you want to re-plant Pot ${potId} (${potName}) as ${newPlantName}?`,
+                alertReplant: (potId, potName, newPlantName) => `Pot ${potId} (${potName}) has been re-planted as ${newPlantName}.`,
+                confirmGlobalReset: (numPots, newPlantName) => `🚨 WARNING: Are you sure you want to re-plant ALL ${numPots} pots as ${newPlantName}? This will erase all current progress.`,
+                alertGlobalReset: (numPots, newPlantName) => `All ${numPots} pots have been successfully re-planted as ${newPlantName}!`,
+                rangeError: "Number must be between 1 and 50.",
+                invalidTime: "Please set a valid timer time (at least 1 second)."
+            },
+            bilingual: {
+                title: "我的魔法盆栽農場 / My Magic Pot Farm",
+                setupTitle: "🌱 設定您的盆栽農場 / Set Up Your Pot Farm",
+                labelLanguage: "設定語言 / Set Language:",
+                labelNumPots: "設定盆栽數量 (1 - 50 之間) / Set Number of Pots (1 - 50):",
+                labelPotNames: "自訂盆栽名稱 / Custom Pot Names:",
+                potNamesNote: "(未輸入則使用預設名稱，名稱會自動儲存) / (Names are auto-saved)",
+                setupButton: "儲存設定並開始農場 / Save Settings & Start Farm",
+                selectSeedTitle: "選擇種子類型 (用於重新種植單一盆栽) / Select Seed Type (Used when Re-planting)",
+                timerTitle: "飲水時間 / Drinking Time",
+                timerInputLabel: "時間 (分:秒) / Time (min:sec):", 
+                wateringCanMessage: "飲水成功！是時候澆灌植物了！ / Drinking success! Time to water the plants!",
+                startDrinking: "開始飲水 / Start Drinking",
+                drinkingInProgress: "進行中 / In Progress...",
+                drinkingComplete: "飲水完成！ / Drinking Complete!",
+                pauseTimer: "暫停計時 / Pause Drinking", 
+                resetTimer: "重設計時 / Reset Timer", 
+                fullyGrown: "🎉 完全成熟 / Fully Grown",
+                waterings: "澆水次數 / Waterings",
+                water: "澆水 / Water",
+                fruiting: "結果中 / Fruiting",
+                replant: "重新種植此盆栽 / Re-plant This Pot",
+                replantAll: "🚨 全局重新種植所有盆栽 / Restart All Pots", 
+                goToSetup: "回設定畫面 / Reset", 
+                collectionButton: "我的收集冊 / My Collection",
+                collectionModalTitle: "🏆 盆栽植物收集卡 / Pot Plant Collection Card",
+                uncollected: "未收集 / Uncollected",
+                statusCollected: (count, total) => `已收集 ${count} / ${total} 種植物 / Collected ${count} / ${total} plants`,
+                potInfo: (potName) => `此為盆栽： ${potName} 的收集進度 / Collection status for Pot: ${potName}`,
+                confirmReplant: (potId, potName, newPlantName) => `您確定要將盆栽 ${potId} (${potName}) 重新種植為 ${newPlantName} 嗎？/ Are you sure you want to re-plant Pot ${potId} (${potName}) as ${newPlantName}?`,
+                alertReplant: (potId, potName, newPlantName) => `盆栽 ${potId} (${potName}) 已重新種植為 ${newPlantName}。/ Pot ${potId} (${potName}) has been re-planted as ${newPlantName}.`,
+                confirmGlobalReset: (numPots, newPlantName) => `🚨 警告：您確定要將所有 ${numPots} 個盆栽重新種植為 ${newPlantName} 嗎？這將清除所有目前的進度。/ WARNING: Are you sure you want to re-plant ALL ${numPots} pots as ${newPlantName}? This will erase all current progress.`,
+                alertGlobalReset: (numPots, newPlantName) => `所有 ${numPots} 個盆栽已成功重新種植為 ${newPlantName}！/ All ${numPots} pots have been successfully re-planted as ${newPlantName}!`,
+                rangeError: "數量必須在 1 到 50 之間。/ Number must be between 1 and 50.",
+                invalidTime: "請設定有效的計時時間 (至少 1 秒)。/ Please set a valid timer time (at least 1 second)." 
+            }
+        };
+
+        const DEFAULT_PLANT_TYPE = 'apple';
+        const DEFAULT_DRINKING_TIME_SECONDS = 180; // 預設 3 分鐘
+        const WATERING_ICON = '💧'; // 歸零時顯示的圖樣
+        
+        // --- GLOBAL VARIABLES ---
+        let potsData = [];
+        let currentSelectedPlantType = DEFAULT_PLANT_TYPE; 
+        let drinkingTimerInterval = null;
+        let drinkingTimeTotal = DEFAULT_DRINKING_TIME_SECONDS;
+        let drinkingSecondsRemaining = DEFAULT_DRINKING_TIME_SECONDS; 
+        let numPots = 24; 
+        let language = 'zh'; 
+
+        // --- DOM ELEMENTS ---
+        const mainFarmContainer = document.getElementById('main-farm-container');
+        const setupContainer = document.getElementById('setup-container');
+        const numPotsInput = document.getElementById('num-pots-input');
+        const potNamesList = document.getElementById('pot-names-list');
+        const startSetupButton = document.getElementById('start-setup-button');
+        const gardenContainer = document.getElementById('garden-container');
+        const plantOptionsContainer = document.getElementById('plant-options-container'); 
+        const waterTimerDisplay = document.getElementById('water-timer-display');
+        const startTimerButton = document.getElementById('start-water-timer');
+        const stopResetTimerButton = document.getElementById('stop-reset-timer'); 
+        const globalResetButton = document.getElementById('global-reset-button');
+        const languageSelect = document.getElementById('language-select');
+        const goToSetupButton = document.getElementById('go-to-setup-button');
+        
+        const timerInputMinutes = document.getElementById('timer-input-minutes');
+        const timerInputSeconds = document.getElementById('timer-input-seconds');
+        const timerInputContainer = document.getElementById('timer-input-container');
+        const timerInputLabel = document.getElementById('timer-input-label');
+        
+
+        // Modal elements
+        const collectionModal = document.getElementById('collection-modal');
+        const collectionGrid = document.getElementById('collection-grid');
+        const collectionModalTitle = document.getElementById('collection-modal-title');
+        const collectionPotInfo = document.getElementById('collection-pot-info');
+        const collectionStatus = document.getElementById('collection-status');
+        const closeButton = document.querySelector('.close-button');
+
+
+        // --- LANGUAGE APPLICATION FUNCTION ---
+
+        function getPlantName(plantDef, lang) {
+            if (lang === 'bilingual') {
+                return `${plantDef.name['zh']} / ${plantDef.name['en']}`;
+            }
+            return plantDef.name[lang];
+        }
+
+        function applyLanguage() {
+            const L = LANGUAGE_PACK[language];
+            
+            // Title and Setup screen
+            document.getElementById('app-title').textContent = L.title;
+            document.getElementById('setup-title').textContent = L.setupTitle;
+            document.getElementById('label-language').textContent = L.labelLanguage;
+            document.getElementById('label-num-pots').textContent = L.labelNumPots;
+            document.getElementById('label-pot-names').textContent = L.labelPotNames;
+            document.getElementById('pot-names-note').textContent = L.potNamesNote;
+            startSetupButton.textContent = L.setupButton;
+            
+            // Main Farm screen
+            document.getElementById('select-seed-title').textContent = L.selectSeedTitle;
+            document.getElementById('timer-title').textContent = L.timerTitle;
+            timerInputLabel.textContent = L.timerInputLabel; 
+            
+            // Buttons
+            startTimerButton.textContent = L.startDrinking;
+            document.getElementById('global-reset-text').textContent = L.replantAll;
+            goToSetupButton.innerHTML = `🏠 ${L.goToSetup}`;
+            
+            // Modal
+            document.getElementById('collection-modal-title').textContent = L.collectionModalTitle;
+
+            // Update existing pot views and options if on farm screen
+            if (!mainFarmContainer.classList.contains('hidden')) {
+                renderPlantOptions(); 
+                potsData.forEach(updatePotView); 
+                updateTimerDisplay(); // Ensure new timer button text is correct
+            }
+        }
+        
+        // --- NEW FUNCTION: Clear all individual pot data ---
+        function clearAllPotData() {
+            console.log("Clearing all individual pot progress data...");
+            for (let i = 0; i < 50; i++) {
+                localStorage.removeItem(`pot_${i}`);
+            }
+        }
+
+
+        // --- SETUP SCREEN FUNCTIONS ---
+
+        function updatePotNameInputs(newNumPots) {
+            potNamesList.innerHTML = '';
+            
+            const savedNamesString = localStorage.getItem('pot_names');
+            const savedNames = savedNamesString ? JSON.parse(savedNamesString) : [];
+            
+            const finalNumPots = Math.min(Math.max(parseInt(newNumPots) || 1, 1), 50);
+
+            for (let i = 0; i < finalNumPots; i++) {
+                const item = document.createElement('div');
+                item.classList.add('name-input-item');
+                const defaultName = savedNames[i] || `Pot ${i + 1}`; 
+                item.innerHTML = `
+                    <input type="text" data-id="${i}" value="${defaultName}" placeholder="Pot ${i + 1} Name">
+                `;
+                potNamesList.appendChild(item);
+            }
+            
+            startSetupButton.disabled = !(finalNumPots >= 1 && finalNumPots <= 50);
+        }
+
+        function handleSetupScreen(fromFarm = false) {
+            mainFarmContainer.classList.add('hidden');
+            setupContainer.classList.remove('hidden');
+
+            // Load saved settings
+            const savedNumPots = parseInt(localStorage.getItem('num_pots') || 24);
+            const savedLanguage = localStorage.getItem('language') || 'zh';
+            const savedDrinkingTime = parseInt(localStorage.getItem('drinking_time') || DEFAULT_DRINKING_TIME_SECONDS);
+
+            numPotsInput.value = savedNumPots;
+            languageSelect.value = savedLanguage;
+            language = savedLanguage; 
+            
+            // 修正: 點擊「回設定畫面」時，計時器立即停止並重設
+            if (fromFarm) {
+                stopTimerAndReset(savedDrinkingTime); // 強制停止並重設時間
+                clearAllPotData(); // 清除盆栽進度
+                potsData = []; 
+            } else {
+                 // 初始化時確保狀態正確
+                 stopTimerAndReset(savedDrinkingTime);
+            }
+            
+            // 更新時間輸入框和顯示
+            drinkingTimeTotal = savedDrinkingTime;
+            updateTimeInputs(drinkingTimeTotal);
+            
+            applyLanguage(); 
+
+            updatePotNameInputs(savedNumPots);
+            
+            if (!languageSelect.dataset.listenersAttached) {
+                languageSelect.dataset.listenersAttached = true;
+                
+                languageSelect.addEventListener('change', (e) => {
+                    language = e.target.value;
+                    applyLanguage();
+                    const currentVal = parseInt(numPotsInput.value);
+                    if (currentVal >= 1 && currentVal <= 50) {
+                        updatePotNameInputs(currentVal);
+                    } else {
+                        potNamesList.innerHTML = `<p style="color:red; text-align:center;">${LANGUAGE_PACK[language].rangeError}</p>`;
+                    }
+                });
+
+                numPotsInput.addEventListener('input', (e) => {
+                    const val = parseInt(e.target.value);
+                    if (val >= 1 && val <= 50) {
+                        updatePotNameInputs(val); 
+                        startSetupButton.disabled = false;
+                    } else {
+                        potNamesList.innerHTML = `<p style="color:red; text-align:center;">${LANGUAGE_PACK[language].rangeError}</p>`;
+                        startSetupButton.disabled = true;
+                    }
+                });
+                
+                potNamesList.addEventListener('input', (e) => {
+                    if (e.target.tagName === 'INPUT' && e.target.type === 'text') {
+                        const currentNumPots = parseInt(numPotsInput.value); 
+                        const nameInputs = potNamesList.querySelectorAll('input[type="text"]');
+                        
+                        const namesToSave = Array.from(nameInputs).map(input => input.value.trim() || `Pot ${parseInt(input.dataset.id) + 1}`);
+
+                        namesToSave.length = currentNumPots;
+
+                        localStorage.setItem('pot_names', JSON.stringify(namesToSave));
+                    }
+                });
+                
+                startSetupButton.addEventListener('click', handleSaveSetup);
+            }
+        }
+
+        function handleSaveSetup() {
+            const newNumPots = parseInt(numPotsInput.value);
+            const newLanguage = languageSelect.value;
+            
+            if (!(newNumPots >= 1 && newNumPots <= 50)) {
+                alert(LANGUAGE_PACK[language].rangeError);
+                return;
+            }
+            
+            const nameInputs = potNamesList.querySelectorAll('input[type="text"]');
+            const newPotNames = Array.from(nameInputs).map(input => input.value.trim() || `Pot ${parseInt(input.dataset.id) + 1}`);
+            newPotNames.length = newNumPots;
+            
+            // Save final config
+            localStorage.setItem('num_pots', newNumPots);
+            localStorage.setItem('language', newLanguage);
+            localStorage.setItem('pot_names', JSON.stringify(newPotNames));
+            
+            numPots = newNumPots;
+            language = newLanguage;
+            
+            // Go to farm
+            setupContainer.classList.add('hidden');
+            mainFarmContainer.classList.remove('hidden');
+            applyLanguage();
+            initializeFarm(newPotNames);
+        }
+
+
+        // --- FARM CORE FUNCTIONS ---
+
+        function getPlantByType(type) {
+            return PLANT_DEFINITIONS.find(p => p.type === type);
+        }
+
+        function createPotData(id, name) {
+             const savedData = JSON.parse(localStorage.getItem(`pot_${id}`) || 'null');
+             if (savedData) {
+                 // Convert collectedPlants array back to Map
+                 savedData.collectedPlants = new Map(savedData.collectedPlants);
+                 return savedData;
+             }
+             
+             return {
+                 id: id,
+                 name: name,
+                 plantType: DEFAULT_PLANT_TYPE,
+                 wateringCount: 0,
+                 isGrown: false,
+                 collectedPlants: new Map(), 
+                 lastUpdate: Date.now()
+             };
+        }
+        
+        function savePotData(pot) {
+            // Convert collectedPlants Map to array for storage
+            const dataToSave = { ...pot, collectedPlants: Array.from(pot.collectedPlants) };
+            localStorage.setItem(`pot_${pot.id}`, JSON.stringify(dataToSave));
+        }
+
+
+        function initializeFarm(potNames) {
+            gardenContainer.innerHTML = '';
+            potsData = [];
+            
+            for (let i = 0; i < numPots; i++) {
+                const potName = potNames[i] || `Pot ${i + 1}`;
+                const pot = createPotData(i, potName);
+                potsData.push(pot);
+                
+                const potElement = document.createElement('div');
+                potElement.classList.add('pot-container');
+                potElement.dataset.potId = i;
+                potElement.innerHTML = `
+                    <h3>${pot.name}</h3>
+                    <div class="tree-display"></div>
+                    <p class="pot-status"></p>
+                    <p class="pot-water-info"></p>
+                    <button class="water-button pot-water-button"></button>
+                    <button class="pot-farmer-button pot-collection-button" data-pot-id="${i}">${LANGUAGE_PACK[language].collectionButton}</button>
+                    <button class="reset-button pot-reset-button" data-pot-id="${i}"></button>
+                `;
+                gardenContainer.appendChild(potElement);
+            }
+            
+            gardenContainer.addEventListener('click', handlePotActions);
+            
+            renderPlantOptions();
+            updateAllPotViews();
+            
+            // Initial timer setup to ensure inputs and buttons are correct
+            updateTimeInputs(drinkingTimeTotal);
+            updateTimerDisplay(); 
+        }
+        
+        
+        function renderPlantOptions() {
+            plantOptionsContainer.innerHTML = '';
+            
+            PLANT_DEFINITIONS.forEach(plant => {
+                const option = document.createElement('div');
+                option.classList.add('plant-option');
+                option.dataset.type = plant.type;
+                
+                const nameLocalized = getPlantName(plant, language);
+                option.innerHTML = `<span>${plant.stages[3]}</span> ${nameLocalized}`;
+                
+                if (plant.type === currentSelectedPlantType) {
+                    option.classList.add('selected');
+                }
+                
+                option.addEventListener('click', () => {
+                    currentSelectedPlantType = plant.type;
+                    document.querySelectorAll('.plant-option').forEach(opt => opt.classList.remove('selected'));
+                    option.classList.add('selected');
+                    
+                    const L = LANGUAGE_PACK[language];
+                    document.getElementById('global-reset-text').textContent = L.replantAll; 
+                });
+                
+                plantOptionsContainer.appendChild(option);
+            });
+            
+            const L = LANGUAGE_PACK[language];
+            document.getElementById('global-reset-text').textContent = L.replantAll;
+        }
+
+        function handlePotActions(event) {
+            const potButton = event.target.closest('.pot-water-button, .pot-reset-button, .pot-collection-button');
+            if (!potButton) return;
+
+            const potContainer = potButton.closest('.pot-container');
+            const potId = parseInt(potContainer.dataset.potId);
+            
+            if (potButton.classList.contains('pot-water-button')) {
+                handleWaterPot(potId);
+            } else if (potButton.classList.contains('pot-reset-button')) {
+                handleReplantPot(potId, currentSelectedPlantType);
+            } else if (potButton.classList.contains('pot-collection-button')) {
+                openCollectionModal(potsData[potId]);
+            }
+        }
+
+        function updatePotView(pot) {
+            const L = LANGUAGE_PACK[language];
+            const potContainer = document.querySelector(`.pot-container[data-pot-id="${pot.id}"]`);
+            if (!potContainer) return;
+
+            const plantDef = getPlantByType(pot.plantType);
+            const stageIndex = pot.isGrown ? plantDef.stages.length - 1 : pot.wateringCount;
+            const treeDisplay = potContainer.querySelector('.tree-display');
+            const statusDisplay = potContainer.querySelector('.pot-status');
+            const waterInfoDisplay = potContainer.querySelector('.pot-water-info');
+            const waterButton = potContainer.querySelector('.pot-water-button');
+            const replantButton = potContainer.querySelector('.pot-reset-button');
+            
+            // Tree Display
+            treeDisplay.textContent = plantDef.stages[stageIndex];
+            treeDisplay.className = `tree-display ${plantDef.colorClass}`;
+
+            // Status and Water Info
+            const plantNameLocalized = getPlantName(plantDef, language); 
+            
+            if (pot.isGrown) {
+                statusDisplay.textContent = L.fullyGrown;
+                waterInfoDisplay.textContent = `${L.fruiting}: ${plantNameLocalized}`;
+                waterButton.disabled = true; // 最終型態，禁用澆水
+                waterButton.textContent = L.fullyGrown;
+            } else {
+                statusDisplay.textContent = plantNameLocalized;
+                waterInfoDisplay.textContent = `${L.waterings}: ${pot.wateringCount} / ${plantDef.maxWaterings}`;
+                
+                waterButton.textContent = L.water;
+                // **最終確定：只要未成熟，按鈕一律啟用**
+                waterButton.disabled = false; 
+            }
+
+            // Other Buttons
+            replantButton.textContent = L.replant;
+            potContainer.querySelector('h3').textContent = pot.name;
+            potContainer.querySelector('.pot-collection-button').textContent = L.collectionButton;
+        }
+
+
+        // --- TIMER & WATERING LOGIC ---
+        
+        function getSecondsFromInputs() {
+            const mins = parseInt(timerInputMinutes.value) || 0;
+            const secs = parseInt(timerInputSeconds.value) || 0;
+            return (mins * 60) + secs;
+        }
+        
+        function updateTimeInputs(totalSeconds) {
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            timerInputMinutes.value = mins;
+            timerInputSeconds.value = secs;
+        }
+        
+        function updateDrinkingTimeTotal() {
+            let newTime = getSecondsFromInputs();
+            
+            if (newTime < 0) {
+                newTime = 0;
+            }
+            
+            if (newTime >= 1) {
+                drinkingTimeTotal = newTime;
+                localStorage.setItem('drinking_time', drinkingTimeTotal); 
+                
+                // If timer is not running, reset remaining time to the new total
+                if (drinkingTimerInterval === null) {
+                    drinkingSecondsRemaining = drinkingTimeTotal;
+                    updateTimerDisplay();
+                }
+            } 
+        }
+
+
+        function formatTime(totalSeconds) {
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            const formattedMins = String(mins).padStart(2, '0');
+            const formattedSecs = String(secs).padStart(2, '0');
+            return `${formattedMins}:${formattedSecs}`;
+        }
+
+        // New function to stop the timer and reset the state
+        function stopTimerAndReset(newTotalTime) {
+            clearInterval(drinkingTimerInterval);
+            drinkingTimerInterval = null;
+            drinkingTimeTotal = newTotalTime;
+            drinkingSecondsRemaining = newTotalTime; 
+            updateTimeInputs(newTotalTime); // Update inputs visually
+            updateTimerDisplay(); // Update all button/timer states
+        }
+
+
+        function updateTimerDisplay() {
+            const L = LANGUAGE_PACK[language];
+            
+            // --- 核心修正：計時器歸零時顯示圖案 ---
+            if (drinkingSecondsRemaining <= 0) {
+                 waterTimerDisplay.textContent = WATERING_ICON; 
+                 waterTimerDisplay.classList.remove('timer-text');
+                 waterTimerDisplay.classList.add('watering-icon-display');
+            } else {
+                 waterTimerDisplay.textContent = formatTime(drinkingSecondsRemaining);
+                 waterTimerDisplay.classList.add('timer-text');
+                 waterTimerDisplay.classList.remove('watering-icon-display');
+            }
+            // -------------------------------------
+            
+            if (drinkingTimerInterval !== null) {
+                 // Timer is running
+                 
+                startTimerButton.textContent = L.drinkingInProgress;
+                startTimerButton.disabled = true;
+                
+                // Stop/Reset button is PAUSE button when running
+                stopResetTimerButton.textContent = L.pauseTimer;
+                stopResetTimerButton.disabled = false;
+                
+                timerInputMinutes.disabled = true;
+                timerInputSeconds.disabled = true;
+                
+            } else {
+                // Timer is complete or stopped/reset 
+                startTimerButton.textContent = L.startDrinking; 
+                startTimerButton.disabled = false;
+                
+                // Stop/Reset button is RESET button when stopped
+                stopResetTimerButton.textContent = L.resetTimer;
+                stopResetTimerButton.disabled = false;
+
+                timerInputMinutes.disabled = false; 
+                timerInputSeconds.disabled = false;
+            }
+        }
+
+        function startDrinkingTimer() {
+            const L = LANGUAGE_PACK[language];
+            if (drinkingTimerInterval) return;
+            
+            // 檢查輸入框確保使用最新時間
+            updateDrinkingTimeTotal(); 
+            
+            if (drinkingTimeTotal < 1) {
+                alert(L.invalidTime);
+                stopTimerAndReset(DEFAULT_DRINKING_TIME_SECONDS);
+                return;
+            }
+
+            // Reset remaining time to total time before starting if it's currently 0
+            if (drinkingSecondsRemaining <= 0) {
+                drinkingSecondsRemaining = drinkingTimeTotal;
+            }
+            
+            updateTimerDisplay(); // 立即更新狀態 (按鈕變In Progress, 輸入框變Disabled)
+
+            drinkingTimerInterval = setInterval(() => {
+                drinkingSecondsRemaining--;
+                
+                if (drinkingSecondsRemaining <= 0) {
+                    clearInterval(drinkingTimerInterval);
+                    drinkingTimerInterval = null;
+                    drinkingSecondsRemaining = 0; 
+                    updateTimerDisplay(); 
+                } else {
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+        
+        function handleStopResetTimer() {
+            const L = LANGUAGE_PACK[language];
+            
+            if (drinkingTimerInterval !== null) {
+                // Currently Running: Pause
+                clearInterval(drinkingTimerInterval);
+                drinkingTimerInterval = null;
+                // drinkingSecondsRemaining remains where it is (Paused time)
+                
+                alert(`${L.pauseTimer}: ${formatTime(drinkingSecondsRemaining)}`);
+            } else {
+                // Currently Stopped/Paused: Reset
+                updateDrinkingTimeTotal(); // Use the latest time from inputs
+                drinkingSecondsRemaining = drinkingTimeTotal; // Reset to total time
+                alert(L.resetTimer + `: ${formatTime(drinkingTimeTotal)}`);
+            }
+            
+            updateTimerDisplay(); // Update button text and inputs
+        }
+        
+        function handleWaterPot(potId) {
+            const pot = potsData[potId];
+            
+            // **最終修正點: 只要植物未成熟 (!pot.isGrown)，就執行澆水動作。不受計時器限制**
+            if (!pot.isGrown) {
+                const plantDef = getPlantByType(pot.plantType);
+                
+                pot.wateringCount++;
+                pot.lastUpdate = Date.now();
+                
+                if (pot.wateringCount >= plantDef.maxWaterings) {
+                    pot.isGrown = true;
+                    pot.wateringCount = plantDef.maxWaterings;
+                    
+                    pot.collectedPlants.set(pot.plantType, true);
+                }
+                
+                savePotData(pot);
+                updatePotView(pot); // 更新植物狀態，並根據 isGrown 判斷是否禁用按鈕
+                
+            } else {
+                 // 已成熟，忽略點擊
+                return; 
+            }
+        }
+
+
+        // --- REPLANT/RESET LOGIC ---
+        
+        function handleReplantPot(potId, newPlantType) {
+            const pot = potsData[potId];
+            const newPlantDef = getPlantByType(newPlantType);
+            
+            const L = LANGUAGE_PACK[language];
+            const newPlantNameLocalized = getPlantName(newPlantDef, language);
+
+            if (!confirm(L.confirmReplant(potId + 1, pot.name, newPlantNameLocalized))) {
+                return;
+            }
+            
+            pot.plantType = newPlantType;
+            pot.wateringCount = 0;
+            pot.isGrown = false;
+            pot.lastUpdate = Date.now();
+            
+            savePotData(pot);
+            updatePotView(pot);
+            
+            alert(L.alertReplant(potId + 1, pot.name, newPlantNameLocalized));
+        }
+
+        function handleGlobalReset() {
+            const L = LANGUAGE_PACK[language];
+            const selectedPlantDef = getPlantByType(currentSelectedPlantType);
+            const selectedPlantNameLocalized = getPlantName(selectedPlantDef, language);
+            
+            if (!confirm(L.confirmGlobalReset(numPots, selectedPlantNameLocalized))) {
+                return;
+            }
+            
+            potsData.forEach((pot) => {
+                pot.plantType = currentSelectedPlantType;
+                pot.wateringCount = 0;
+                pot.isGrown = false;
+                pot.lastUpdate = Date.now();
+                
+                savePotData(pot);
+            });
+
+            // Reset timer state
+            updateDrinkingTimeTotal(); 
+            stopTimerAndReset(drinkingTimeTotal); // Use new function for full reset
+            
+            updateAllPotViews();
+            
+            alert(L.alertGlobalReset(numPots, selectedPlantNameLocalized));
+        }
+
+        function updateAllPotViews() {
+            potsData.forEach(updatePotView);
+        }
+
+        // --- COLLECTION MODAL LOGIC ---
+
+        function getTotalCollectedPlants() {
+            const collectedTypes = new Set();
+            potsData.forEach(pot => {
+                // Ensure collectedPlants is a Map
+                if (pot.collectedPlants && pot.collectedPlants.forEach) {
+                     pot.collectedPlants.forEach((isCollected, type) => {
+                        if (isCollected) {
+                            collectedTypes.add(type);
+                        }
+                    });
+                }
+            });
+            return collectedTypes;
+        }
+
+        function openCollectionModal(targetPot = null) {
+            const L = LANGUAGE_PACK[language];
+            collectionGrid.innerHTML = '';
+            
+            const farmCollectedTypes = getTotalCollectedPlants();
+            const collectedCount = farmCollectedTypes.size;
+            const totalPlants = PLANT_DEFINITIONS.length;
+
+            collectionModalTitle.textContent = L.collectionModalTitle;
+            
+            // Determine if viewing individual pot or entire farm
+            const isIndividualPotView = targetPot !== null;
+            const collectionSource = isIndividualPotView ? targetPot.collectedPlants : farmCollectedTypes;
+
+             if (isIndividualPotView) {
+                collectionPotInfo.textContent = L.potInfo(targetPot.name);
+             } else {
+                 collectionPotInfo.textContent = ""; 
+             }
+                 
+             PLANT_DEFINITIONS.forEach(plantDef => {
+                const plantType = plantDef.type;
+                
+                // For individual pot, use Map.get(). For farm, use Set.has().
+                const isCollected = isIndividualPotView 
+                    ? collectionSource.get(plantType) || false
+                    : collectionSource.has(plantType);
+                    
+                const item = document.createElement('div');
+                item.classList.add('collection-item');
+                item.classList.add(isCollected ? 'collected' : 'uncollected');
+                
+                const emoji = isCollected ? plantDef.stages[3] : '❓';
+                const nameLocalized = isCollected ? getPlantName(plantDef, language) : L.uncollected;
+
+                item.innerHTML = `
+                    <div class="emoji">${emoji}</div>
+                    <div class="name">${nameLocalized}</div>
+                `;
+                collectionGrid.appendChild(item);
+            });
+            
+            collectionStatus.textContent = L.statusCollected(collectedCount, totalPlants);
+            collectionModal.style.display = "block";
+        }
+
+
+        // --- INITIALIZATION AND EVENT ATTACHMENT ---
+        
+        function setupEventListeners() {
+            startTimerButton.removeEventListener('click', startDrinkingTimer);
+            startTimerButton.addEventListener('click', startDrinkingTimer);
+            
+            stopResetTimerButton.removeEventListener('click', handleStopResetTimer); 
+            stopResetTimerButton.addEventListener('click', handleStopResetTimer); 
+            
+            globalResetButton.removeEventListener('click', handleGlobalReset);
+            globalResetButton.addEventListener('click', handleGlobalReset);
+            
+            goToSetupButton.removeEventListener('click', () => handleSetupScreen(true));
+            goToSetupButton.addEventListener('click', () => handleSetupScreen(true));
+            
+            timerInputContainer.removeEventListener('input', updateDrinkingTimeTotal);
+            timerInputContainer.addEventListener('input', updateDrinkingTimeTotal); 
+            
+            closeButton.onclick = function() {
+                collectionModal.style.display = "none";
+            }
+            window.onclick = function(event) {
+                if (event.target === collectionModal) {
+                    collectionModal.style.display = "none";
+                }
+            }
+        }
+
+        function init() {
+            language = localStorage.getItem('language') || 'zh';
+            drinkingTimeTotal = parseInt(localStorage.getItem('drinking_time') || DEFAULT_DRINKING_TIME_SECONDS);
+            drinkingSecondsRemaining = parseInt(localStorage.getItem('drinking_time_remaining') || drinkingTimeTotal); // Load remaining time
+            
+            const savedNumPots = localStorage.getItem('num_pots');
+            const savedPotNamesString = localStorage.getItem('pot_names');
+            
+            
+            if (savedNumPots && savedPotNamesString) {
+                numPots = parseInt(savedNumPots);
+                const potNames = JSON.parse(savedPotNamesString);
+                
+                mainFarmContainer.classList.remove('hidden');
+                setupContainer.classList.add('hidden');
+                
+                applyLanguage();
+                setupEventListeners();
+                initializeFarm(potNames);
+                
+                // Initial timer setup to ensure inputs and buttons are correct
+                updateTimeInputs(drinkingTimeTotal);
+                updateTimerDisplay();
+
+            } else {
+                setupEventListeners(); 
+                handleSetupScreen(false);
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
